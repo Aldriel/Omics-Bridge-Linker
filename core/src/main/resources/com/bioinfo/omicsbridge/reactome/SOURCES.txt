@@ -1,0 +1,6 @@
+Reactome release 97, Homo sapiens (https://reactome.org), CC BY 4.0.
+Milacic M. et al. The Reactome Pathway Knowledgebase 2024. Nucleic Acids Res. 2024.
+ChEBI flat files (https://www.ebi.ac.uk/chebi), CC BY 4.0: names, HMDB and KEGG
+cross-references, conjugate acid/base and tautomer relations.
+HGNC complete set (https://www.genenames.org), CC0: symbols, aliases, Ensembl, UniProt.
+Built by tools/reactome/build-data.mjs. Only Homo sapiens entries are kept.

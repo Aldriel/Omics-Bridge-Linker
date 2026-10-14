@@ -1,0 +1,29 @@
+# name	ChEBI of the form found in human metabolism
+# ChEBI files these names under a generic or racemic entry that Reactome does not draw.
+lactate	CHEBI:422
+lactic acid	CHEBI:422
+lac	CHEBI:422
+glucose	CHEBI:4167
+d-glucose	CHEBI:4167
+glc	CHEBI:4167
+fructose	CHEBI:15824
+isocitrate	CHEBI:15562
+isocitric acid	CHEBI:15562
+2-hydroxyglutarate	CHEBI:15801
+d-2-hydroxyglutarate	CHEBI:15801
+2-hg	CHEBI:15801
+2hg	CHEBI:15801
+l-2-hydroxyglutarate	CHEBI:16782
+aspartate	CHEBI:29991
+aspartic acid	CHEBI:29991
+acetylcarnitine	CHEBI:57589
+acetyl-carnitine	CHEBI:57589
+sorbitol	CHEBI:17924
+glucose 6-phosphate	CHEBI:58225
+glucose-6-phosphate	CHEBI:58225
+g6p	CHEBI:58225
+fructose 6-phosphate	CHEBI:57634
+fructose-6-phosphate	CHEBI:57634
+f6p	CHEBI:57634
+alpha-ketoglutarate	CHEBI:16810
+akg	CHEBI:16810

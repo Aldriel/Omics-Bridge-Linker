@@ -1,0 +1,28 @@
+Omics-Bridge Linker links a transcriptomics result and a metabolomics
+result through the human pathways and reactions of Reactome.
+
+1. The tables
+Open a gene table, a metabolite table, or both. Each row gives an
+identifier, a log2 fold change and an adjusted p-value. DESeq2, edgeR,
+limma and MetaboAnalyst outputs are read as they are (tab, comma or
+semicolon). Genes: HGNC symbol, Ensembl or UniProt. Metabolites: ChEBI,
+HMDB, KEGG or common name.
+
+2. Enriched pathways
+A joint hypergeometric test counts the differential genes and metabolites
+of each pathway. The q value is the Benjamini-Hochberg correction over
+every tested pathway. The background is the whole of Reactome, or only the
+measured features when the box is ticked.
+
+3. Crossroads
+A reaction is a crossroad when a differential enzyme and a differential
+metabolite both take part in it. The agreement tells whether both layers
+move in the same direction. Metabolites found in more reactions than the
+hub limit (ATP, water, NAD+…) are left out.
+
+4. The network
+Metabolites on the left, reactions in the middle, genes on the right. Red:
+up, blue: down.
+
+The bundled example is simulated (hypoxic tumour, Warburg effect). It is
+not patient data. Data: Reactome (CC BY 4.0), ChEBI (CC BY 4.0), HGNC (CC0).

@@ -1,0 +1,29 @@
+Omics-Bridge Linker relie un résultat de transcriptomique et un résultat de
+métabolomique sur les voies et les réactions humaines de Reactome.
+
+1. Les tables
+Ouvrez une table de gènes, une table de métabolites, ou les deux. Chaque
+ligne donne un identifiant, un log2 fold change et une p-value ajustée.
+Les sorties de DESeq2, edgeR, limma et MetaboAnalyst sont lues telles
+quelles (tabulation, virgule ou point-virgule). Gènes : symbole HGNC,
+Ensembl ou UniProt. Métabolites : ChEBI, HMDB, KEGG ou nom courant.
+
+2. Les voies enrichies
+Un test hypergéométrique conjoint compte les gènes et les métabolites
+différentiels de chaque voie. Le q est la correction de Benjamini-Hochberg
+sur toutes les voies testées. Le fond est Reactome entier, ou seulement les
+éléments mesurés si la case est cochée.
+
+3. Les carrefours
+Une réaction est un carrefour quand une enzyme différentielle et un
+métabolite différentiel y participent. La concordance indique si les deux
+couches bougent dans le même sens. Les métabolites présents dans plus de
+réactions que le plafond (ATP, eau, NAD+…) sont ignorés.
+
+4. Le réseau
+Métabolites à gauche, réactions au centre, gènes à droite. Rouge : hausse,
+bleu : baisse.
+
+L'exemple fourni est simulé (tumeur hypoxique, effet Warburg). Ce ne sont
+pas des données de patients. Données : Reactome (CC BY 4.0), ChEBI
+(CC BY 4.0), HGNC (CC0).
