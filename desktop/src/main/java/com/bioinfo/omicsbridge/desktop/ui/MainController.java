@@ -114,9 +114,7 @@ public final class MainController {
                     model.resetFont();
                     refresh();
                 });
-        view.guideItem.setOnAction(event -> toggleHelp());
-        view.kofiButton.setOnAction(event -> openUrl.accept(AppInfo.KOFI));
-        view.websiteButton.setOnAction(event -> openUrl.accept(website()));
+        view.guideItem.setOnAction(event -> toggleHelp());        view.websiteButton.setOnAction(event -> openUrl.accept(website()));
         view.applyButton.setOnAction(event -> apply());
         view.maxP.setOnAction(event -> apply());
         view.minFold.setOnAction(event -> apply());
@@ -338,9 +336,7 @@ public final class MainController {
         view.reactionScore.setText(text.get("column.score"));
         view.author.setText(text.get("footer.author"));
         view.email.setText(AppInfo.CONTACT_EMAIL);
-        view.availability.setText(text.get("footer.availability"));
-        view.kofiButton.setText(text.get("footer.kofi"));
-        view.websiteButton.setText(text.get("footer.website"));
+        view.availability.setText(text.get("footer.availability"));        view.websiteButton.setText(text.get("footer.website"));
         view.pathways.refresh();
         view.crossroads.refresh();
     }

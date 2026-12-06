@@ -103,7 +103,7 @@ describe('App', () => {
     expect(screen.getByRole('status').textContent).toContain('pas des données de patients');
     await user.click(screen.getByRole('button', { name: 'Anglais' }));
     expect(screen.getByRole('link', { name: /Ko-fi/ })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'contact@maximeethier.com' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'support@metabolix.ca' })).toBeTruthy();
   });
 
   it('checks the thresholds, saves the results and explains failures', async () => {
