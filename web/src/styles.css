@@ -186,14 +186,6 @@ tr.significant td:first-child {
   color: #f4f1ea;
 }
 
-.kofi-button {
-  background: #0f6e6b;
-  color: white;
-  padding: 6px 10px;
-  border-radius: 4px;
-  text-decoration: none;
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;

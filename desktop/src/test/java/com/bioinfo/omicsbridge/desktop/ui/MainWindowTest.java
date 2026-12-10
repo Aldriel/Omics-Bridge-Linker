@@ -127,12 +127,11 @@ class MainWindowTest {
                     view.reportButton.fire();
                     assertEquals("Saved.", view.status.getText());
                     String author = ((Labeled) stage.getScene().lookup("#author")).getText();
-                    assertTrue(author.contains("Biocomputing"));
+                    assertTrue(author.contains("Metabolix"));
                     view.frenchItem.fire();
                     assertTrue(view.summary.getText().contains("simulée"));
                     view.largerItem.fire();
                     assertTrue(controller.root().getStyle().contains("14px"));
-                    view.kofiButton.fire();
                     view.websiteButton.fire();
                     view.guideItem.fire();
                     assertTrue(stage.getScene().lookup("#helpText").isVisible());
@@ -175,7 +174,6 @@ class MainWindowTest {
                     stage.close();
                 });
         assertTrue(quit[0]);
-        assertEquals(AppInfo.KOFI, urls.get(urls.size() - 3));
         assertTrue(urls.contains(AppInfo.WEBSITE_EN));
         assertTrue(urls.contains(AppInfo.WEBSITE_FR));
         assertTrue(texts.get(0).startsWith("pathway_id"));
