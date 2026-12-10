@@ -102,8 +102,10 @@ describe('App', () => {
     expect(screen.getByRole('tab', { name: 'Réseau' })).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain('pas des données de patients');
     await user.click(screen.getByRole('button', { name: 'Anglais' }));
-    expect(screen.getByRole('link', { name: /Ko-fi/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Metabolix/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'support@metabolix.ca' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Ko-fi/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'contact@maximeethier.com' })).toBeNull();
   });
 
   it('checks the thresholds, saves the results and explains failures', async () => {

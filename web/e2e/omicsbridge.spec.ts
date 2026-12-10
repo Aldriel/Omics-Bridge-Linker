@@ -100,8 +100,10 @@ test('the simulated tumour can be linked and reported', async ({ page, locale })
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: w.pdf }).click();
   expect((await download).suggestedFilename()).toBe('Omics-Bridge.pdf');
-  await expect(page.getByRole('link', { name: /Ko-fi/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Metabolix/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'support@metabolix.ca' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ko-fi/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'contact@maximeethier.com' })).toHaveCount(0);
 });
 
 test('lactate dehydrogenase is the first crossroad and appears in the network', async ({
