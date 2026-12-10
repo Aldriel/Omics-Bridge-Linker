@@ -182,7 +182,8 @@ public final class MainView {
         reportTitle.setId("reportTitle");
         reportButton.setId("reportButton");
         reactomeButton.setId("reactomeButton");
-        exampleItem.setId("exampleItem");        websiteButton.setId("websiteButton");
+        exampleItem.setId("exampleItem");
+        websiteButton.setId("websiteButton");
         author.setId("author");
         email.setId("email");
         availability.setId("availability");
