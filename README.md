@@ -120,8 +120,8 @@ cd web; npm ci; npm run dev              # http://localhost:5178
   embarqué, contrat de l'API REST, bureau JavaFX), 24 tests Vitest et 14 parcours Playwright
   (7 scénarios en français et en anglais, dont la lactate déshydrogénase reconnue comme
   premier carrefour de l'exemple).
-- Une vérification quotidienne (`.github/workflows/monitor.yml`) rejoue le parcours d'un visiteur
-  sur le site en ligne, en français et en anglais.
+- Une vérification quotidienne (`.github/workflows/monitor.yml`) contrôle le site en ligne de
+  l'extérieur : son serveur répond, et le verrou Metabolix n'ouvre l'application qu'à un compte.
 
 ```powershell
 .\mvnw verify
