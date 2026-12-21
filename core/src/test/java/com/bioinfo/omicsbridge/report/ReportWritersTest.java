@@ -20,7 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.bioinfo.omicsbridge.analysis.Agreement;
+import com.bioinfo.omicsbridge.analysis.Crossroad;
 import com.bioinfo.omicsbridge.analysis.Participant;
+import com.bioinfo.omicsbridge.analysis.PathwayResult;
 import com.bioinfo.omicsbridge.example.WarburgStudy;
 import com.bioinfo.omicsbridge.model.AnalysisSettings;
 import com.bioinfo.omicsbridge.model.Language;
@@ -35,6 +38,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 class ReportWritersTest {
@@ -107,6 +111,56 @@ class ReportWritersTest {
         assertEquals("Donnees ? a b", PdfReportWriter.encodable("Données → a\tb"));
         assertEquals("", PdfReportWriter.encodable(null));
         assertEquals("x y", PdfReportWriter.encodable("x\ny"));
+        assertEquals("x y", PdfReportWriter.encodable("x\ry"));
+    }
+
+    @Test
+    void aLongReportKeepsTheStrongestTwentyAndClipsWideLines() {
+        List<PathwayResult> pathways = new ArrayList<>(WARBURG.pathways());
+        pathways.add(
+                0,
+                new PathwayResult(
+                        "R-HSA-1",
+                        "N".repeat(120),
+                        "Metabolism",
+                        1,
+                        1,
+                        List.of("LDHA"),
+                        List.of("lactate"),
+                        1,
+                        0,
+                        0.01,
+                        0.01,
+                        0.01,
+                        0.01));
+        List<Crossroad> crossroads = new ArrayList<>();
+        for (int i = 0; i < 21; i++) {
+            crossroads.add(
+                    new Crossroad(
+                            "R-HSA-" + i,
+                            "C".repeat(120),
+                            List.of(new Participant("LDHA", "LDHA", 2, 0.01)),
+                            List.of(new Participant("CHEBI:2", "lactate", 2, 0.01)),
+                            Agreement.SAME,
+                            4,
+                            List.of()));
+        }
+        Analysis wide =
+                new Analysis(
+                        WARBURG.simulated(),
+                        WARBURG.status(),
+                        WARBURG.settings(),
+                        WARBURG.genes(),
+                        WARBURG.metabolites(),
+                        WARBURG.differential(),
+                        pathways,
+                        crossroads,
+                        WARBURG.network());
+        List<String> lines = PdfReportWriter.lines(wide, Language.EN, "Run");
+        assertTrue(lines.stream().anyMatch(l -> l.endsWith("...")));
+        assertTrue(lines.stream().allMatch(l -> l.length() <= 105));
+        assertEquals(20, lines.stream().filter(l -> l.startsWith("SAME")).count());
+        assertTrue(PdfReportWriter.write(wide, Language.EN, "Run").length > 0);
     }
 
     private static String text(ResultTableWriter.Table table) {

@@ -26,6 +26,7 @@ import com.bioinfo.omicsbridge.model.Measurement;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 class TableReaderTest {
@@ -165,7 +166,7 @@ class TableReaderTest {
     }
 
     @Test
-    void helpers() {
+    void helpers() throws Exception {
         assertEquals("adjpval", TableReader.normalise(" \"adj.P.Val\" "));
         assertEquals("log2(fc)", TableReader.normalise("Log2(FC)"));
         assertEquals("\t", TableReader.separator("a\tb;c"));
@@ -179,6 +180,41 @@ class TableReaderTest {
         assertEquals(
                 new TableReader.Columns(2, 0, 1),
                 TableReader.Columns.fromHeader(new String[] {"logFC", "FDR", "gene"}));
+        assertEquals(
+                new TableReader.Columns(2, 0, 1),
+                TableReader.Columns.fromHeader(new String[] {"logFC", "FDR", "score"}));
+        assertEquals(
+                new TableReader.Columns(2, 1, 0),
+                TableReader.Columns.fromHeader(new String[] {"FDR", "logFC", "score"}));
+        Method cell =
+                TableReader.class.getDeclaredMethod("cell", String[].class, int.class);
+        cell.setAccessible(true);
+        assertEquals("", cell.invoke(null, new String[] {"A"}, -1));
+        assertEquals("A", cell.invoke(null, new String[] {"A"}, 0));
+    }
+
+    @Test
+    void anUnnamedIdentifierFollowsTheFoldAndThePValue() {
+        String text = "logFC,FDR,score\n2.5,0.01,LDHA\n";
+        assertEquals(new Measurement("LDHA", 2.5, 0.01), TableReader.read(text).getFirst());
+        String swapped = "FDR,logFC,score\n0.02,-1.5,HK2\n";
+        assertEquals(new Measurement("HK2", -1.5, 0.02), TableReader.read(swapped).getFirst());
+    }
+
+    @Test
+    void anUnclosedQuoteStaysInTheIdentifier() {
+        List<Measurement> rows = TableReader.read("gene,logFC\n\"LDHA,2\n");
+        assertEquals(new Measurement("\"LDHA", 2, 0), rows.getFirst());
+    }
+
+    @Test
+    void aNonFiniteNumberIsRefused() {
+        ParseException e =
+                assertThrows(
+                        ParseException.class,
+                        () -> TableReader.read("gene,logFC,FDR\nA,Infinity,0.1\n"));
+        assertEquals(ParseException.Code.BAD_NUMBER, e.code());
+        assertEquals(2, e.line());
     }
 
     private static ParseException.Code code(String text) {

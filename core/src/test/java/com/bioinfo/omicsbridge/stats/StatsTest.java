@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
@@ -77,6 +78,16 @@ class StatsTest {
         assertEquals(Math.log(3628800), Hypergeometric.logFactorial(10), 1e-9);
         assertEquals(Math.log(10), Hypergeometric.logChoose(5, 2), 1e-12);
         assertTrue(Hypergeometric.logFactorial(200_000) > 0);
+    }
+
+    @Test
+    void aGrownFactorialTableIsReused() throws Exception {
+        Hypergeometric.logFactorial(32);
+        Method grow = Hypergeometric.class.getDeclaredMethod("grow", int.class);
+        grow.setAccessible(true);
+        double[] table = (double[]) grow.invoke(null, 8);
+        assertEquals(Hypergeometric.logFactorial(8), table[8], 0);
+        assertTrue(table.length > 8);
     }
 
     @Test

@@ -29,6 +29,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -38,6 +39,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Map;
 
 /** Every route and every refusal of the API. */
 class ApiServerTest {
@@ -119,6 +121,7 @@ class ApiServerTest {
         assertEquals(200, send("GET", base + "/export?table", null, null));
         assertEquals(200, send("GET", base + "/report?language=fr&title=Run", null, null));
         assertEquals(200, send("GET", base + "/report?%20", null, null));
+        assertEquals(200, send("GET", base + "/report?", null, null));
     }
 
     @Test
@@ -140,8 +143,9 @@ class ApiServerTest {
     }
 
     @Test
-    void workspacesExpireAfterHalfAnHour() {
+    void workspacesExpireAfterHalfAnHour() throws Exception {
         Workspace first = store.create();
+        assertEquals(clock.millis(), store.now());
         clock.plus(Duration.ofMinutes(31));
         store.create();
         ApiException missing = assertThrows(ApiException.class, () -> store.require(first.id()));
@@ -151,6 +155,11 @@ class ApiServerTest {
         ApiException expired = assertThrows(ApiException.class, () -> store.require(fresh.id()));
         assertEquals(410, expired.status());
         store.delete("absent");
+        Method query = ApiHandler.class.getDeclaredMethod("query", String.class);
+        query.setAccessible(true);
+        assertEquals(Map.of(), query.invoke(null, new Object[] {null}));
+        assertEquals(Map.of(), query.invoke(null, ""));
+        assertEquals(Map.of(), query.invoke(null, "  "));
         assertEquals(400, ApiException.invalid("C", "m").status());
         assertEquals("METHOD", ApiException.method("no").code());
         assertEquals(7, ApiException.table("BAD_NUMBER", "m", 7).line());

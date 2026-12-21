@@ -12,6 +12,15 @@ const empty = {
   simulated: false,
   analysis: null,
 };
+const mapped = {
+  ...workspace,
+  simulated: false,
+  analysis: {
+    ...analysis,
+    genes: { ...analysis.genes, unmapped: [], unmappedCount: 0 },
+    metabolites: { ...analysis.metabolites, unmapped: [], unmappedCount: 0 },
+  },
+};
 
 beforeEach(() => {
   mode = 'ok';
@@ -51,7 +60,7 @@ beforeEach(() => {
         });
       }
       if (String(init?.body).includes('example')) {
-        return Response.json(workspace);
+        return Response.json(mode === 'mapped' ? mapped : workspace);
       }
       return Response.json(empty);
     }),
@@ -175,5 +184,14 @@ describe('App', () => {
     const calls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
     expect(calls.filter((url) => url === '/api/workspaces')).toHaveLength(2);
     expect(calls.some((url) => url.startsWith('/api/workspaces/w1/metabolites'))).toBe(true);
+  });
+
+  it('hides the unmapped sentence when every identifier was recognised', async () => {
+    const user = userEvent.setup();
+    mode = 'mapped';
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /simulated example/ }));
+    expect(screen.getByRole('tab', { name: 'Enriched pathways' })).toBeTruthy();
+    expect(screen.queryByText(/Identifiers unknown to Reactome/)).toBeNull();
   });
 });
