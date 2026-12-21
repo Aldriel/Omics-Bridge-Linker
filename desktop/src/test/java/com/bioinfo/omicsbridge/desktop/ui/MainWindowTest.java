@@ -15,8 +15,11 @@ import com.bioinfo.omicsbridge.desktop.view.DocumentSaver;
 import com.bioinfo.omicsbridge.desktop.view.FilePicker;
 import com.bioinfo.omicsbridge.desktop.view.PickedFile;
 import com.bioinfo.omicsbridge.example.WarburgStudy;
+import com.bioinfo.omicsbridge.model.AnalysisSettings;
 import com.bioinfo.omicsbridge.model.Language;
+import com.bioinfo.omicsbridge.service.Analysis;
 import com.bioinfo.omicsbridge.service.OmicsBridgeService;
+import com.bioinfo.omicsbridge.service.Study;
 
 import javafx.event.ActionEvent;
 import javafx.scene.Parent;
@@ -32,6 +35,7 @@ import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -170,6 +174,19 @@ class MainWindowTest {
                                     WarburgStudy.genesText().getBytes(StandardCharsets.UTF_8)));
                     view.genesItem.fire();
                     assertTrue(view.files.getText().contains("genes.tsv"));
+                    picked.set(
+                            new PickedFile(
+                                    "  ",
+                                    "gene,logFC\nLDHA,2\n".getBytes(StandardCharsets.UTF_8)));
+                    view.genesItem.fire();
+                    assertTrue(view.files.getText().contains("—"));
+                    Language before = model.language();
+                    Field filling = MainController.class.getDeclaredField("filling");
+                    filling.setAccessible(true);
+                    filling.setBoolean(controller, true);
+                    view.frenchItem.fire();
+                    assertEquals(before, model.language());
+                    filling.setBoolean(controller, false);
                     view.quitItem.fire();
                     stage.close();
                 });
@@ -201,6 +218,23 @@ class MainWindowTest {
                                 new Participant("2", "MCT4", -1, 0.01))));
         assertEquals(29 + 1, NetworkCanvas.shorten("x".repeat(40)).length());
         assertEquals("short", NetworkCanvas.shorten("short"));
+        OmicsBridgeService service = new OmicsBridgeService();
+        Analysis mapped =
+                service.analyze(
+                        Study.empty()
+                                .withGenes("g", "LDHA,2\n")
+                                .withMetabolites("m", "lactate,2\n"),
+                        AnalysisSettings.defaults());
+        assertEquals("", MainController.unmapped(english, mapped));
+        StringBuilder unknown = new StringBuilder("gene,logFC\n");
+        for (int i = 0; i < 35; i++) {
+            unknown.append("UNKNOWN").append(i).append(",2\n");
+        }
+        Analysis listed =
+                service.analyze(
+                        Study.empty().withGenes("g", unknown.toString()),
+                        AnalysisSettings.defaults());
+        assertTrue(MainController.unmapped(english, listed).endsWith(", …"));
         Color neutral = NetworkCanvas.color(Double.NaN);
         assertEquals(neutral, NetworkCanvas.color(0));
         assertTrue(NetworkCanvas.color(3).getRed() > NetworkCanvas.color(3).getBlue());

@@ -123,6 +123,9 @@ class ApiContractTest {
         JsonNode body = json(response);
         assertTrue(body.get("analysis").isNull());
         assertEquals("", body.get("genesFile").asText());
+        JsonNode again = json(get("/api/workspaces/" + body.get("id").asText()));
+        assertEquals(body.get("id").asText(), again.get("id").asText());
+        assertTrue(again.get("analysis").isNull());
     }
 
     @Test

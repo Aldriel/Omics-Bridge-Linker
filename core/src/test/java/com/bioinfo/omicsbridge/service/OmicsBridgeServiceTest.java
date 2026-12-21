@@ -85,6 +85,18 @@ class OmicsBridgeServiceTest {
         assertEquals(3, ldha.log2FoldChange());
         assertEquals("ENSEMBL", ldha.matchedBy());
         assertEquals(-2.5, find(analysis, "HK2").log2FoldChange());
+
+        Study laterWeaker =
+                Study.empty()
+                        .withGenes(
+                                "g",
+                                "gene,logFC,FDR\nLDHA,3,0.001\nENSG00000134333,1.2,0.04\n"
+                                        + "HK2,-2.5,0.01\nHK2,2,0.01\nPKM,-1.8,0.02\n"
+                                        + "PKM,1.2,0.02\n");
+        Analysis kept = TINY.analyze(laterWeaker, DEFAULTS);
+        assertEquals(3, find(kept, "LDHA").log2FoldChange());
+        assertEquals(-2.5, find(kept, "HK2").log2FoldChange());
+        assertEquals(-1.8, find(kept, "PKM").log2FoldChange());
         assertTrue(analysis.crossroads().isEmpty(), "no metabolite table");
         assertEquals(LayerSummary.absent(), analysis.metabolites());
     }

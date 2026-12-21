@@ -74,6 +74,22 @@ class AnalysisTest {
         assertEquals(Hypergeometric.upperTail(1, 12, 4, 5), tca.p(), 1e-15);
         assertEquals(1, tca.metaboliteP());
         assertFalse(tca.joint());
+        PathwayResult metabolitesOnly =
+                new PathwayResult(
+                        "R-HSA-2",
+                        "TCA cycle",
+                        "Metabolism",
+                        2,
+                        2,
+                        List.of(),
+                        List.of("succinate"),
+                        1,
+                        0,
+                        1,
+                        0.2,
+                        0.2,
+                        0.4);
+        assertFalse(metabolitesOnly.joint());
 
         double[] q =
                 BenjaminiHochberg.adjust(
@@ -174,6 +190,34 @@ class AnalysisTest {
         Network empty = NetworkBuilder.build(List.of(), 24);
         assertTrue(empty.nodes().isEmpty());
         assertEquals(0, empty.height());
+
+        Crossroad bare =
+                new Crossroad(
+                        "R-HSA-99",
+                        "alone",
+                        List.of(),
+                        List.of(),
+                        Agreement.SAME,
+                        0,
+                        List.of());
+        Network isolated = NetworkBuilder.build(List.of(bare), 24);
+        assertEquals(1, isolated.nodes().size());
+        assertEquals(0, isolated.nodes().getFirst().row());
+
+        Crossroad sameId =
+                new Crossroad(
+                        "CHEBI:2",
+                        "named like a metabolite",
+                        List.of(new Participant("LDHA", "LDHA", 2, 0.01)),
+                        List.of(
+                                new Participant("CHEBI:2", "lactate", 2.4, 0.01),
+                                new Participant("CHEBI:3", "pyruvate", 1.1, 0.01)),
+                        Agreement.SAME,
+                        5,
+                        List.of());
+        Network shared = NetworkBuilder.build(List.of(sameId), 24);
+        assertEquals(4, shared.nodes().size());
+        assertEquals(3, shared.edges().size());
     }
 
     @Test
